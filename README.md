@@ -1,6 +1,15 @@
-# Wails-Scan2Html
+# Wails-Scan2HTML
 
-以 [Wails v3](https://v3.wails.io/) 製作的桌面小工具，類似 Snap2HTML：選擇一個資料夾，掃描後產生**單一、自包含的 HTML 檔**，之後可在任何瀏覽器離線瀏覽整個目錄結構，不需要原本的磁碟或資料夾。
+# [Wails-Scan2HTML](https://v3.wails.io/features/drag-and-drop/files/)
+
+![Go](https://img.shields.io/badge/Go-1.27.1-00ADD8?logo=go&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-20.19.2-339933?logo=nodedotjs&logoColor=white)
+![Wails](https://img.shields.io/badge/Wails-v3.1.0-DF0000?logo=wails&logoColor=white)
+![LICENSE](https://img.shields.io/github/license/William-Weng/Wails-Device-Mockup?style=flat&label=LICENSE&color=yellow)
+![Tag](https://img.shields.io/github/v/tag/William-Weng/Wails-Scan2HTML?style=flat&label=Tag)
+![Stars](https://img.shields.io/github/stars/William-Weng/Wails-Scan2HTML?style=flat&label=Stars)
+
+以 [Wails v3](https://v3.wails.io/) 製作的桌面小工具，類似 [Snap2HTML](https://www.rlvision.com/snap2html/)；選擇一個資料夾，掃描後產生**單一、自包含的 HTML 檔**，之後可在任何瀏覽器離線瀏覽整個目錄結構，不需要原本的磁碟或資料夾。
 
 https://github.com/user-attachments/assets/fe55bc3a-a60e-4bb9-89a2-ea827c1c0819
 
