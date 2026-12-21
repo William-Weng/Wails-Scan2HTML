@@ -1,13 +1,13 @@
 [Desktop Entry]
 Version=1.0
-Name=My Product
-Comment=A wails-snapshot-html application
+Name=Scan2HTML
+Comment=選擇一個資料夾，掃描後產生單一、自包含的 HTML 檔
 # The Exec line includes %u to pass the URL to the application
-Exec=/usr/local/bin/wails-snapshot-html %u
+Exec=/usr/local/bin/ %u
 Terminal=false
 Type=Application
-Icon=wails-snapshot-html
+Icon=
 Categories=Utility;
-StartupWMClass=wails-snapshot-html
+StartupWMClass=
 
  

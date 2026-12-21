@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Scan2HTML
+Exec=Scan2HTML
+Icon=Scan2HTML
+Categories=Development;
+Terminal=false
+Keywords=wails
+Version=1.0
+StartupNotify=false

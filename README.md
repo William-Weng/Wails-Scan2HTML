@@ -2,8 +2,9 @@
 
 以 [Wails v3](https://v3.wails.io/) 製作的桌面小工具，類似 Snap2HTML：選擇一個資料夾，掃描後產生**單一、自包含的 HTML 檔**，之後可在任何瀏覽器離線瀏覽整個目錄結構，不需要原本的磁碟或資料夾。
 
-- 後端：Go
-- 前端：Svelte 5（深色介面）
+https://github.com/user-attachments/assets/fe55bc3a-a60e-4bb9-89a2-ea827c1c0819
+
+<img height="602" alt="Example" src="https://github.com/user-attachments/assets/7d40fe83-6c5d-4d73-ac33-e23c64aef491" />
 
 ## 功能
 
