@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>__TITLE__</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:13px system-ui;display:flex;flex-direction:column;height:100vh}
+  header{padding:8px;background:#2b3a4a;color:#fff;display:flex;gap:8px;align-items:center}
+  header input{padding:4px 8px;width:260px}
+  header button{padding:4px 8px}
+  main{flex:1;display:flex;min-height:0}
+  #tree{width:320px;overflow:auto;border-right:1px solid #ccc;padding:6px;white-space:nowrap}
+  #list{flex:1;overflow:auto}
+  .n{cursor:pointer;padding:1px 2px;user-select:none}
+  .n:hover{background:#eef}
+  .sel{background:#cde!important}
+  .kids{margin-left:16px}
+  table{border-collapse:collapse;width:100%}
+  th,td{padding:3px 8px;text-align:left;border-bottom:1px solid #eee}
+  td.r,th.r{text-align:right}
+  #path{padding:6px;background:#f4f4f4;border-bottom:1px solid #ddd;font-family:monospace}
+  footer{padding:4px 8px;background:#eee;color:#555}
+</style>
+</head>
+<body>
+<header>
+  <b>__TITLE__</b>
+  <input id="q" placeholder="搜尋（支援 * ? 萬用字元）">
+  <button onclick="exp('txt')">TXT</button>
+  <button onclick="exp('csv')">CSV</button>
+  <button onclick="exp('json')">JSON</button>
+</header>
+<main>
+  <div id="tree"></div>
+  <div id="list"><div id="path"></div><div id="rows"></div></div>
+</main>
+<footer id="foot"></footer>
+
+<script>
+const DATA = /*__DATA__*/null;
+const map = new Map(DATA.dirs.map(d => [d.p, d]));
+const $ = id => document.getElementById(id);
+const fmt = n => n < 1024 ? n + " B" : n < 1048576 ? (n/1024).toFixed(1) + " KB"
+  : n < 1073741824 ? (n/1048576).toFixed(1) + " MB" : (n/1073741824).toFixed(2) + " GB";
+const date = t => new Date(t*1000).toLocaleString();
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const join = (p, n) => p ? p + "/" + n : n;
+let current = "";
+
+// 每個資料夾的遞迴總大小（含所有子資料夾）
+const total = new Map();
+(() => {
+  const depth = p => p === "" ? 0 : p.split("/").length;
+  // 由最深的資料夾開始算，這樣算父層時，子層的總大小已經有了
+  const sorted = [...DATA.dirs].sort((a, b) => depth(b.p) - depth(a.p));
+  for (const d of sorted) {
+    let sum = d.f.reduce((s, f) => s + f.s, 0);
+    for (const name of d.d) sum += total.get(join(d.p, name)) || 0;
+    total.set(d.p, sum);
+  }
+})();
+
+function node(path, name) {
+  const wrap = document.createElement("div");
+  const label = document.createElement("div");
+  label.className = "n";
+  const d = map.get(path);
+  const hasKids = d.d.length > 0;
+  const text = open => (hasKids ? (open ? "▾ " : "▸ ") : "· ") + "📁 " + name;  label.textContent = text(false);
+  const kids = document.createElement("div");
+  kids.className = "kids";
+  kids.hidden = true;
+  let built = false;
+  label.onclick = () => {
+    if (hasKids) {
+      if (!built) {
+        d.d.slice().sort((a,b)=>a.localeCompare(b)).forEach(k => kids.appendChild(node(join(path,k), k)));
+        built = true;
+      }
+      kids.hidden = !kids.hidden;
+      label.textContent = text(!kids.hidden);
+    }
+    document.querySelectorAll(".sel").forEach(e => e.classList.remove("sel"));
+    label.classList.add("sel");
+    show(path);
+  };
+  wrap.append(label, kids);
+  return wrap;
+}
+
+function table(rows) {
+  let h = "<table><tr><th>名稱</th><th class=r>大小</th><th>修改時間</th></tr>";
+  for (const r of rows)
+    h += `<tr><td>${r.dir ? "📁" : "📄"} ${esc(r.name)}${r.where ? `<br><small>${esc(r.where)}</small>` : ""}</td>` +
+         `<td class=r>${r.s == null ? "" : fmt(r.s)}</td><td>${r.dir ? "" : date(r.m)}</td></tr>`;
+  return h + "</table>";
+}
+
+function show(path) {
+  current = path;
+  const d = map.get(path);
+  $("path").textContent = DATA.root + (path ? "/" + path : "");
+  const rows = [
+    ...d.d.slice().sort().map(n => ({name:n, dir:true, s:total.get(join(path, n))})),
+    ...d.f.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(f => ({name:f.n, s:f.s, m:f.m}))
+  ];
+  $("rows").innerHTML = table(rows);
+  $("foot").textContent = `${d.d.length} 個資料夾, ${d.f.length} 個檔案 · 合計 ${fmt(total.get(path))}`;
+}
+
+function toRegex(q) {
+  const s = q.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".");
+  return new RegExp(s, "i");
+}
+
+$("q").addEventListener("input", e => {
+  const q = e.target.value.trim();
+  if (!q) return show(current);
+  const re = toRegex(q), out = [];
+  for (const d of DATA.dirs) {
+    for (const f of d.f) if (re.test(f.n)) out.push({name:f.n, s:f.s, m:f.m, where:d.p || "/"});
+    if (out.length > 5000) break;
+  }
+  $("path").textContent = "搜尋結果：" + q;
+  $("rows").innerHTML = table(out);
+  $("foot").textContent = `${out.length} 筆符合` + (out.length > 5000 ? "（已截斷）" : "");
+});
+
+function exp(type) {
+  const all = [];
+  for (const d of DATA.dirs) for (const f of d.f)
+    all.push({path: join(d.p, f.n), size: f.s, modified: new Date(f.m*1000).toISOString()});
+  all.sort((a,b)=>a.path.localeCompare(b.path));
+  let body, mime;
+  if (type === "json") { body = JSON.stringify(all, null, 2); mime = "application/json"; }
+  else if (type === "csv") {
+    body = "path,size,modified\n" + all.map(r => `"${r.path.replace(/"/g,'""')}",${r.size},${r.modified}`).join("\n");
+    mime = "text/csv";
+  } else { body = all.map(r => r.path).join("\n"); mime = "text/plain"; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([body], {type: mime + ";charset=utf-8"}));
+  a.download = "snapshot." + type;
+  a.click();
+}
+
+const rootEl = node("", DATA.root.split(/[\\/]/).filter(Boolean).pop() || DATA.root);
+$("tree").appendChild(rootEl);
+rootEl.firstChild.click();
+</script>
+</body>
+</html>
