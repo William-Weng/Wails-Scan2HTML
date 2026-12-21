@@ -1,5 +1,3 @@
-# Wails-Scan2HTML
-
 # [Wails-Scan2HTML](https://v3.wails.io/features/drag-and-drop/files/)
 
 ![Go](https://img.shields.io/badge/Go-1.27.1-00ADD8?logo=go&logoColor=white)
