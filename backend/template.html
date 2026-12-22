@@ -20,6 +20,8 @@
   th,td{padding:3px 8px;text-align:left;border-bottom:1px solid #eee}
   td.r,th.r{text-align:right}
   #path{padding:6px;background:#f4f4f4;border-bottom:1px solid #ddd;font-family:monospace}
+  th.s{cursor:pointer;user-select:none}
+  th.s:hover{background:#eef}
   footer{padding:4px 8px;background:#eee;color:#555}
 </style>
 </head>
@@ -41,8 +43,7 @@
 const DATA = /*__DATA__*/null;
 const map = new Map(DATA.dirs.map(d => [d.p, d]));
 const $ = id => document.getElementById(id);
-const fmt = n => n < 1024 ? n + " B" : n < 1048576 ? (n/1024).toFixed(1) + " KB"
-  : n < 1073741824 ? (n/1048576).toFixed(1) + " MB" : (n/1073741824).toFixed(2) + " GB";
+const fmt = n => n < 1048576 ? (n/1024).toFixed(1) + " KB" : (n/1048576).toFixed(1) + " MB";
 const date = t => new Date(t*1000).toLocaleString();
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const join = (p, n) => p ? p + "/" + n : n;
@@ -67,7 +68,8 @@ function node(path, name) {
   label.className = "n";
   const d = map.get(path);
   const hasKids = d.d.length > 0;
-  const text = open => (hasKids ? (open ? "▾ " : "▸ ") : "· ") + "📁 " + name;  label.textContent = text(false);
+  const text = open => (hasKids ? (open ? "▾ " : "▸ ") : "· ") + "📁 " + name;
+  label.textContent = text(false);
   const kids = document.createElement("div");
   kids.className = "kids";
   kids.hidden = true;
@@ -89,9 +91,35 @@ function node(path, name) {
   return wrap;
 }
 
+let sortKey = "name", sortAsc = true;
+let viewRows = [];
+
+function sortRows(rows) {
+  const dir = sortAsc ? 1 : -1;
+  const byName = (a, b) => a.name.localeCompare(b.name, undefined, {numeric: true});
+  const cmp = (a, b) => {
+    let r = 0;
+    if (sortKey === "size") r = (a.s ?? 0) - (b.s ?? 0);
+    else if (sortKey === "date") r = (a.m ?? 0) - (b.m ?? 0);
+    else r = byName(a, b);
+    return (r || byName(a, b)) * dir;
+  };
+  return [...rows.filter(r => r.dir).sort(cmp), ...rows.filter(r => !r.dir).sort(cmp)];
+}
+
+function sortBy(k) {
+  if (sortKey === k) sortAsc = !sortAsc;
+  else { sortKey = k; sortAsc = (k === "name"); }
+  $("rows").innerHTML = table(viewRows);
+}
+
 function table(rows) {
-  let h = "<table><tr><th>名稱</th><th class=r>大小</th><th>修改時間</th></tr>";
-  for (const r of rows)
+  viewRows = rows;
+  const ar = k => sortKey === k ? (sortAsc ? " ▲" : " ▼") : "";
+  let h = `<table><tr><th class=s onclick="sortBy('name')">名稱${ar("name")}</th>` +
+          `<th class="r s" onclick="sortBy('size')">大小${ar("size")}</th>` +
+          `<th class=s onclick="sortBy('date')">修改時間${ar("date")}</th></tr>`;
+  for (const r of sortRows(rows))
     h += `<tr><td>${r.dir ? "📁" : "📄"} ${esc(r.name)}${r.where ? `<br><small>${esc(r.where)}</small>` : ""}</td>` +
          `<td class=r>${r.s == null ? "" : fmt(r.s)}</td><td>${r.dir ? "" : date(r.m)}</td></tr>`;
   return h + "</table>";
@@ -102,8 +130,8 @@ function show(path) {
   const d = map.get(path);
   $("path").textContent = DATA.root + (path ? "/" + path : "");
   const rows = [
-    ...d.d.slice().sort().map(n => ({name:n, dir:true, s:total.get(join(path, n))})),
-    ...d.f.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(f => ({name:f.n, s:f.s, m:f.m}))
+    ...d.d.map(n => ({name:n, dir:true, s:total.get(join(path, n))})),
+    ...d.f.map(f => ({name:f.n, s:f.s, m:f.m}))
   ];
   $("rows").innerHTML = table(rows);
   $("foot").textContent = `${d.d.length} 個資料夾, ${d.f.length} 個檔案 · 合計 ${fmt(total.get(path))}`;

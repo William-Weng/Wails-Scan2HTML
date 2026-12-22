@@ -1,17 +1,17 @@
 {
 	"fixed": {
-		"file_version": "0.1.0",
-		"product_version": "0.1.0"
+		"file_version": "0.1.1",
+		"product_version": "0.1.1"
 	},
 	"info": {
 		"0409": {
-			"FileVersion": "0.1.0",
-			"ProductVersion": "0.1.0",
+			"FileVersion": "0.1.1",
+			"ProductVersion": "0.1.1",
 			"CompanyName": "William-Weng",
 			"FileDescription": "選擇一個資料夾，掃描後產生單一、自包含的 HTML 檔",
 			"LegalCopyright": "Copyright © 2026, William Weng",
 			"ProductName": "Scan2HTML",
-			"Comments": "Built with Wails, Go, Svelte and FFmpeg"
+			"Comments": "Built with Wails, Go, Svelte"
 		}
 	}
 }

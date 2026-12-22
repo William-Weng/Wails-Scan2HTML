@@ -6,8 +6,8 @@ info:
   productIdentifier: "idv.william-weng.wails-scan-to-html"
   description: "選擇一個資料夾，掃描後產生單一、自包含的 HTML 檔"
   copyright: "Copyright © 2026, William Weng"
-  comments: "Built with Wails, Go, Svelte and FFmpeg"
-  version: "0.1.0"
+  comments: "Built with Wails, Go, Svelte"
+  version: "0.1.1"
 
 dev_mode:
   root_path: .

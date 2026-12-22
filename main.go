@@ -14,7 +14,7 @@ var assets embed.FS
 
 func main() {
 	app := application.New(application.Options{
-		Name: "Snap2HTML",
+		Name: "Scan2HTML",
 		Services: []application.Service{
 			application.NewService(&backend.SnapshotService{}),
 		},
