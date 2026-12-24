@@ -26,14 +26,7 @@ https://github.com/user-attachments/assets/fe55bc3a-a60e-4bb9-89a2-ea827c1c0819
   - 匯出 TXT、CSV、JSON
   - 大小以 KB / MB 顯示
 
-## 環境需求
-
-- Go 1.22 以上
-- Node.js 18 以上
-- Wails v3 CLI，詳見[官方安裝說明](https://v3.wails.io/getting-started/installation/)
-- 目前在 macOS 上開發與測試
-
-## 開發與建置
+## [開發與建置](https://v3.wails.io/getting-started/installation/)
 
 ```bash
 # 開發模式（熱重載）

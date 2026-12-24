@@ -103,7 +103,7 @@
 
 <main>
     <label>
-        根資料夾（可拖曳資料夾到這裡）
+        根資料夾
         <div class="row drop" data-file-drop-target>
             <input
                 type="text"
